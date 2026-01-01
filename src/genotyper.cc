@@ -246,6 +246,14 @@ Status prepare_dataset_records(const genotyper_config& cfg, const unified_site& 
                                vector<int>& min_ref_depth,
                                vector<shared_ptr<bcf1_t_plus>>& all_records,
                                vector<shared_ptr<bcf1_t_plus>>& variant_records) {
+    for (const auto& rp : records) {
+        htsvecbox<int> gt_tmp;
+        bcf_get_genotypes(hdr, rp.get(), &gt_tmp.v, &gt_tmp.capacity);
+        for (unsigned i = 0; i < 2*rp->n_sample; i++) {
+            std::cerr << "records. allele(" << i << "). gt: " << gt_tmp[i] << "; bcf_gt_is_missing: " << bcf_gt_is_missing(gt_tmp[i]) << "; bcf_gt_allele: " << bcf_gt_allele(gt_tmp[i]) << "\n";
+        }
+    }
+
     // initialize outputs
     rnc = NoCallReason::MissingData;
     all_records.clear();
@@ -306,6 +314,12 @@ Status prepare_dataset_records(const genotyper_config& cfg, const unified_site& 
     S(update_min_ref_depth(dataset, hdr, bcf_nsamples, sample_mapping,
                            ref_records, depth, min_ref_depth));
 
+    for (const auto& rp : all_records) {
+        for (unsigned i = 0; i < 2*rp->p->n_sample; i++) {
+            std::cerr << "all_records. allele(" << i << "). gt: " << rp->gt[i] << "; bcf_gt_is_missing: " << bcf_gt_is_missing(rp->gt[i]) << "; bcf_gt_allele: " << bcf_gt_allele(rp->gt[i]) << "\n";
+        }
+    }
+
     // ex post facto check for reference confidence records whose GT is other
     // than 0/0 (probably ./.), which we'll translate to InputNonCalled
     // We exclude 'haploid' records from this treatment for now as observed
@@ -313,9 +327,14 @@ Status prepare_dataset_records(const genotyper_config& cfg, const unified_site& 
     // may need to be configurable in the future.
     if (variant_records.empty() || !cfg.allow_partial_data) {
         for (const auto& rp : all_records) {
+           std::cerr << "is_ref: " << rp->is_ref << "; was_haploid: " << rp->was_haploid << "\n";
             if (rp->is_ref && !rp->was_haploid) {
                 for (unsigned i = 0; i < 2*rp->p->n_sample; i++) {
+                    std::cerr << "allele(" << i << "). gt: " << rp->gt[i] << "; bcf_gt_is_missing: " << bcf_gt_is_missing(rp->gt[i]) << "; bcf_gt_allele: " << bcf_gt_allele(rp->gt[i]) << "\n";
+                }
+                for (unsigned i = 0; i < 2*rp->p->n_sample; i++) {
                     if (bcf_gt_is_missing(rp->gt[i]) || bcf_gt_allele(rp->gt[i]) != 0) {
+                        std::cerr << "rnc:InputNonCalled\n";
                         rnc = NoCallReason::InputNonCalled;
                         return Status::OK();
                     }
@@ -369,6 +388,8 @@ static Status translate_genotypes(const genotyper_config& cfg, const unified_sit
             records_00.push_back(a_record);
         }
     }
+    std::cerr << "sz: " << variant_records.size() << "\n";
+    std::cerr << "non_00: " << records_00.size() << "; 00: " << records_non00.size() << "\n";
 
     // update min_ref_depth with found 0/0 records
     S(update_min_ref_depth(dataset, dataset_header, bcf_nsamples, sample_mapping,
@@ -662,6 +683,8 @@ Status genotype_site(const genotyper_config& cfg, MetadataCache& cache, BCFData&
                      const bcf_hdr_t* hdr, shared_ptr<bcf1_t>& ans,
                      bool residualsFlag, shared_ptr<string> &residual_rec,
                      atomic<bool>* ext_abort) {
+    std::cerr << "============================\n";
+    std::cerr << site.pos.str() << "\n";
     Status s;
 
     // Initialize a vector for the unified genotype calls for each sample,
@@ -699,6 +722,8 @@ Status genotype_site(const genotyper_config& cfg, MetadataCache& cache, BCFData&
 
     // for each pertinent dataset
     for (const auto& dataset : *datasets) {
+        std::cerr << "---------------\n";
+
         if (ext_abort && *ext_abort) {
             return Status::Aborted();
         }
@@ -743,11 +768,19 @@ Status genotype_site(const genotyper_config& cfg, MetadataCache& cache, BCFData&
         vector<int> min_ref_depth(samples.size(), -1);
         vector<shared_ptr<bcf1_t_plus>> all_records, variant_records, variant_records_used;
         NoCallReason rnc = NoCallReason::MissingData;
+        std::cerr << "before prepare_dataset_records. records size: " << records.size() << "\n";
         S(prepare_dataset_records(cfg, site, dataset, dataset_header.get(), bcf_nsamples,
                                   sample_mapping, records, *adh, rnc, min_ref_depth,
                                   all_records, variant_records));
+        std::cerr << "after prepare_dataset_records. all_records size: " << all_records.size() << "\n";
+        std::cerr << "after prepare_dataset_records. variant_records size: " << variant_records.size() << "\n";
+        std::cerr << "RNC: " << (int)rnc << "\n";
 
+        for (const auto& p : genotypes) {
+          std::cerr << "genotype. allele: " << p.allele << "; half_call: " << p.half_call << "; RNC: " << (int)p.RNC << "\n";
+        }
         if (rnc != NoCallReason::N_A) {
+            std::cerr << "rnc\n";
             // no call for the samples in this dataset (several possible
             // reasons)
             for (const auto& p : sample_mapping) {
@@ -755,11 +788,13 @@ Status genotype_site(const genotyper_config& cfg, MetadataCache& cache, BCFData&
                     genotypes[p.second*2+1].RNC = rnc;
             }
         } else if (!site.monoallelic) {
+            std::cerr << "usual site\n";
             // make genotype calls for the samples in this dataset
             S(translate_genotypes(cfg, site, dataset, dataset_header.get(), bcf_nsamples,
                                   sample_mapping, variant_records, *adh, min_ref_depth,
                                   genotypes, variant_records_used));
         } else {
+            std::cerr << "monoallelic\n";
             S(translate_monoallelic(cfg, site, dataset, dataset_header.get(), bcf_nsamples,
                                     sample_mapping, variant_records, *adh, min_ref_depth,
                                     genotypes, variant_records_used));

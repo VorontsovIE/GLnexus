@@ -1,0 +1,55 @@
+##fileformat=VCFv4.2
+##FILTER=<ID=PASS,Description="All filters passed">
+##ALT=<ID=NON_REF,Description="Represents any possible alternative allele at this location">
+##FORMAT=<ID=AD,Number=R,Type=Integer,Description="Allelic depths (counting only informative reads out of the total reads) for the ref and alt alleles in the order listed">
+##FORMAT=<ID=AF,Number=A,Type=Float,Description="Allele fractions for alt alleles in the order listed">
+##FORMAT=<ID=DP,Number=1,Type=Integer,Description="Approximate read depth (reads with MQ=255 or with bad mates are filtered)">
+##FORMAT=<ID=F1R2,Number=R,Type=Integer,Description="Count of reads in F1R2 pair orientation supporting each allele">
+##FORMAT=<ID=F2R1,Number=R,Type=Integer,Description="Count of reads in F2R1 pair orientation supporting each allele">
+##FORMAT=<ID=GP,Number=G,Type=Float,Description="Phred-scaled posterior probabilities for genotypes as defined in the VCF specification">
+##FORMAT=<ID=GQ,Number=1,Type=Integer,Description="Genotype Quality">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+##FORMAT=<ID=ICNT,Number=2,Type=Integer,Description="Counts of INDEL informative reads based on the reference confidence model">
+##FORMAT=<ID=MB,Number=4,Type=Integer,Description="Per-sample component statistics to detect mate bias">
+##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description="Minimum DP observed within the GVCF block">
+##FORMAT=<ID=PL,Number=G,Type=Integer,Description="Normalized, Phred-scaled likelihoods for genotypes as defined in the VCF specification">
+##FORMAT=<ID=PRI,Number=G,Type=Float,Description="Phred-scaled prior probabilities for genotypes">
+##FORMAT=<ID=PS,Number=1,Type=Integer,Description="Physical phasing ID information, where each unique ID within a given sample (but not across samples) connects records within a phasing group">
+##FORMAT=<ID=SB,Number=4,Type=Integer,Description="Per-sample component statistics which comprise the Fisher's Exact Test to detect strand bias">
+##FORMAT=<ID=SPL,Number=.,Type=Integer,Description="Normalized, Phred-scaled likelihoods for SNPs based on the reference confidence model">
+##FORMAT=<ID=SQ,Number=1,Type=Float,Description="Somatic quality">
+##DRAGENCommandLine=<ID=HashTableBuild,Version="SW: 01.003.044.3.5.7, HashTableVersion: 8",CommandLineOptions="dragen --build-hash-table true --ht-reference /staging/human/reference/GRCh38.d1.vd1/GRCh38.d1.vd1.fa --output-directory /staging/human/reference/GRCh38.d1.vd1/">
+##DRAGENCommandLine=<ID=dragen,Version="SW: 07.021.510.3.5.7, HW: 07.021.510",Date="Tue May 26 19:51:31 MSK 2020",CommandLineOptions="-r /staging/human/reference/GRCh38.d1.vd1 --dbsnp /staging/databases/dbsnp_144.hg38.vcf.gz --output-directory /mnt/data/airflow/out/200524_A01022_0058_AHYMWHDSXX_g/LV3000651468_S9_run01_g -1 /mnt/data/airflow/200524_A01022_0058_AHYMWHDSXX_fastq4/LV3000651468_S9_L001_R1_001.fastq.gz -2 /mnt/data/airflow/200524_A01022_0058_AHYMWHDSXX_fastq4/LV3000651468_S9_L001_R2_001.fastq.gz --enable-map-align-output true --enable-variant-caller true --RGID LV3000651468_S9 --RGSM LV3000651468_S9 --output-file-prefix LV3000651468_S9 --enable-duplicate-marking true --combine-samples-by-name true --vc-emit-ref-confidence GVCF">
+##GVCFBlock=minGQ=0(inclusive),maxGQ=10(exclusive)
+##GVCFBlock=minGQ=10(inclusive),maxGQ=20(exclusive)
+##GVCFBlock=minGQ=20(inclusive),maxGQ=30(exclusive)
+##GVCFBlock=minGQ=30(inclusive),maxGQ=40(exclusive)
+##GVCFBlock=minGQ=40(inclusive),maxGQ=60(exclusive)
+##GVCFBlock=minGQ=60(inclusive),maxGQ=80(exclusive)
+##GVCFBlock=minGQ=80(inclusive),maxGQ=2147483647(exclusive)
+##INFO=<ID=DB,Number=0,Type=Flag,Description="dbSNP Membership">
+##INFO=<ID=DP,Number=1,Type=Integer,Description="Approximate read depth (informative and non-informative); some reads may have been filtered based on mapq etc.">
+##INFO=<ID=END,Number=1,Type=Integer,Description="Stop position of the interval">
+##INFO=<ID=FS,Number=1,Type=Float,Description="Phred-scaled p-value using Fisher's exact test to detect strand bias">
+##INFO=<ID=FractionInformativeReads,Number=1,Type=Float,Description="The fraction of informative reads out of the total reads">
+##INFO=<ID=LOD,Number=1,Type=Float,Description="Variant LOD score">
+##INFO=<ID=MQ,Number=1,Type=Float,Description="RMS Mapping Quality">
+##INFO=<ID=MQRankSum,Number=1,Type=Float,Description="Z-score From Wilcoxon rank sum test of Alt vs. Ref read mapping qualities">
+##INFO=<ID=QD,Number=1,Type=Float,Description="Variant Confidence/Quality by Depth">
+##INFO=<ID=R2_5P_bias,Number=1,Type=Float,Description="Score based on mate bias and distance from 5 prime end">
+##INFO=<ID=ReadPosRankSum,Number=1,Type=Float,Description="Z-score from Wilcoxon rank sum test of Alt vs. Ref read position bias">
+##INFO=<ID=SOR,Number=1,Type=Float,Description="Symmetric Odds Ratio of 2x2 contingency table to detect strand bias">
+##FILTER=<ID=DRAGENHardQUAL,Description="Set if true:QUAL < 10.4139">
+##FILTER=<ID=LowDepth,Description="Set if true:DP <= 1">
+##FILTER=<ID=LowGQ,Description="Set if true:GQ = 0">
+##FILTER=<ID=PloidyConflict,Description="Genotype call from variant caller not consistent with chromosome ploidy">
+##FILTER=<ID=base_quality,Description="Site filtered because median base quality of alt reads at this locus does not meet threshold">
+##FILTER=<ID=lod_fstar,Description="Variant does not meet likelihood threshold (default threshold is 6.3)">
+##contig=<ID=chr1,length=248956422>
+##reference=file:///staging/human/reference/GRCh38.d1.vd1/reference.bin
+##bcftools_viewVersion=1.7+htslib-1.6
+##bcftools_viewCommand=view -r chr1:10328-10330 -Oz -o /srv/data/mikova/glnexus_tests/gvcf/test_1/LV3000651468_S9.t1.gvcf.gz /srv/data/mikova/glnexus_tests/gvcf/LV3000651468_S9.hard-filtered.gvcf.gz; Date=Thu Feb  4 12:22:50 2021
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	LV3000651468_S9
+chr1	10328	.	A	<NON_REF>	.	LowGQ	END=10328	GT:AD:DP:GQ:MIN_DP:PL:SPL:ICNT	0/0:122,109:231:0:231:0,0,992:255,0,255:20,5
+chr1	10329	rs150969722	AC	A,<NON_REF>	34.71	PASS	DP=59;MQ=18.99;MQRankSum=-1.089;ReadPosRankSum=-0.08;FractionInformativeReads=0.458;R2_5P_bias=0;DB	GT:AD:AF:DP:F1R2:F2R1:GQ:PL:SPL:ICNT:GP:PRI:SB:MB	0/1:8,19,0:0.704,0:27:3,11,0:5,8,0:33:64,0,36,185,114,299:255,0,255:19,17:34.71,0.0020501,38.733,191.11,148.35,307.69:0,29,32,34.77,63.77,37.77:1,7,2,17:6,2,10,9
+chr1	10330	.	C	<NON_REF>	.	LowGQ	END=10351	GT:AD:DP:GQ:MIN_DP:PL:SPL:ICNT	./.:120,106:226:0:202:0,0,0:255,0,255:40,17
